@@ -1,0 +1,142 @@
+/* ---------- الأساس ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body.hide-cursor, body.hide-cursor * { cursor: none !important; }
+
+/* ---------- المسرح 1920×1080 ---------- */
+#viewport { position: fixed; inset: 0; overflow: hidden; }
+#stage {
+  position: absolute; left: 50%; top: 50%;
+  width: 1920px; height: 1080px;
+  transform-origin: 0 0;
+  overflow: hidden;
+  background: var(--bg-outer);
+  contain: strict;
+}
+#gl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; }
+#scenes { position: absolute; inset: 0; }
+.scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+
+/* حبيبات الفيلم: طبقة أكبر من المسرح تتحرك بـ transform فقط */
+#grain {
+  position: absolute; left: -10%; top: -10%; width: 120%; height: 120%;
+  pointer-events: none; opacity: 0.06; will-change: transform;
+}
+/* تعتيم الأطراف */
+#vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%);
+}
+
+/* ---------- الطباعة داخل الشرائح ---------- */
+.w { display: inline-block; will-change: transform, opacity; } /* كلمة واحدة — لا تقسيم للحروف */
+.h1 { font-size: 132px; font-weight: 700; line-height: 1.15; letter-spacing: 0; }
+.h2 { font-size: 84px;  font-weight: 600; line-height: 1.2; }
+.h3 { font-size: 52px;  font-weight: 600; line-height: 1.3; }
+.lead { font-size: 40px; font-weight: 300; line-height: 1.5; color: var(--ink-dim); }
+.big-num { font-size: 220px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.accent { color: var(--accent); }
+.warn { color: var(--warn); }
+.source {
+  position: absolute; bottom: 48px; right: 140px;
+  font-size: 20px; font-weight: 400; color: var(--ink-dim); opacity: 0.8;
+}
+.latin { direction: ltr; unicode-bidi: isolate; }
+
+/* ---------- طبقات فوق المسرح ---------- */
+.full { position: fixed; inset: 0; pointer-events: none; }
+#flash { background: #000; opacity: 0; z-index: 50; }
+#blank-black { background: #000; opacity: 0; z-index: 60; transition: opacity .25s; }
+#blank-white { background: #fff; opacity: 0; z-index: 60; transition: opacity .25s; }
+.blank-on { opacity: 1 !important; pointer-events: auto !important; }
+
+#progress {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 4px; z-index: 40;
+  background: rgba(255,255,255,0.08); opacity: 0; transition: opacity .3s;
+}
+#progress.on { opacity: 1; }
+#progress-fill {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 100%;
+  background: var(--accent); transform-origin: 100% 50%; transform: scaleX(0);
+  transition: transform .4s ease;
+}
+#pageno {
+  position: fixed; left: 28px; bottom: 18px; z-index: 40;
+  font-size: 15px; color: var(--ink-dim); opacity: 0.55; direction: ltr;
+  font-variant-numeric: tabular-nums; transition: opacity .4s;
+}
+#pageno.hidden { opacity: 0; }
+#typed {
+  position: fixed; left: 50%; top: 40px; transform: translateX(-50%); z-index: 70;
+  background: var(--ui-bg); border: 1px solid var(--ui-line); border-radius: 12px;
+  padding: 10px 26px; font-size: 34px; font-weight: 600; direction: ltr;
+  opacity: 0; transition: opacity .15s;
+}
+#typed.on { opacity: 1; }
+
+/* ---------- نوافذ الأدوات ---------- */
+.panel {
+  position: fixed; inset: 0; z-index: 80; display: none;
+  background: var(--ui-bg); backdrop-filter: blur(6px);
+  overflow: auto; padding: 48px 64px; direction: rtl;
+}
+.panel.open { display: block; }
+.panel h2 { font-size: 30px; font-weight: 600; margin-bottom: 24px; }
+.panel .hint { color: var(--ink-dim); font-size: 17px; margin-bottom: 24px; }
+
+/* المساعدة */
+#help table { border-collapse: collapse; font-size: 20px; }
+#help td { padding: 9px 18px; border-bottom: 1px solid var(--ui-line); vertical-align: top; }
+#help td:first-child { color: var(--ink-dim); white-space: nowrap; }
+kbd {
+  display: inline-block; direction: ltr; font-family: var(--font); font-size: 16px;
+  padding: 2px 9px; margin: 0 2px; border: 1px solid var(--ui-line); border-bottom-width: 2px;
+  border-radius: 6px; background: rgba(255,255,255,0.06); color: var(--ink);
+}
+
+/* النظرة العامة */
+#overview .sc { margin-bottom: 30px; }
+#overview .sc-title { font-size: 20px; color: var(--ink-dim); margin-bottom: 10px; }
+#overview .sc-title b { color: var(--ink); margin-inline-end: 10px; font-variant-numeric: tabular-nums; }
+#overview .row { display: flex; flex-wrap: wrap; gap: 14px; }
+.card {
+  width: 256px; cursor: pointer; border-radius: 8px; overflow: hidden;
+  border: 2px solid transparent; background: rgba(255,255,255,0.04);
+}
+.card:hover { border-color: var(--ui-line); }
+.card.cur { border-color: var(--accent); }
+.card.sel { border-color: var(--ink); }
+.card .th { width: 100%; aspect-ratio: 16 / 9; background: #05080c center / cover no-repeat; display: flex; align-items: center; justify-content: center; color: var(--ink-dim); font-size: 14px; }
+.card .lb { font-size: 14px; padding: 6px 10px; color: var(--ink-dim); display: flex; justify-content: space-between; gap: 8px; }
+.card .lb span:last-child { direction: ltr; font-variant-numeric: tabular-nums; }
+
+/* فاحص الأزرار */
+#keytest .last { font-size: 64px; font-weight: 700; direction: ltr; margin: 10px 0 20px; min-height: 80px; }
+#keytest .act { font-size: 30px; color: var(--accent); margin-bottom: 24px; min-height: 40px; }
+#keytest table { border-collapse: collapse; font-size: 18px; direction: ltr; }
+#keytest td, #keytest th { padding: 6px 16px; border-bottom: 1px solid var(--ui-line); text-align: left; }
+#keytest th { color: var(--ink-dim); font-weight: 400; }
+
+/* شاشة التحميل */
+#loader {
+  position: fixed; inset: 0; z-index: 100; background: #000;
+  display: flex; align-items: center; justify-content: center; transition: opacity .6s;
+}
+#loader .bar { width: 160px; height: 2px; background: rgba(255,255,255,0.12); overflow: hidden; position: relative; }
+#loader .bar::after {
+  content: ''; position: absolute; inset: 0; width: 40%; background: var(--accent);
+  animation: ld 1.1s ease-in-out infinite;
+}
+@keyframes ld { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+#loader.done { opacity: 0; pointer-events: none; }
+
+/* أوضاع المرآة والمعاينة والفحص: بدون واجهة */
+html.embed #progress, html.embed #pageno, html.embed #typed, html.embed .panel { display: none !important; }
+html.embed #loader { display: none; }

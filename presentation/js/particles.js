@@ -41,7 +41,8 @@
   'use strict';
   var W = 1920, H = 1080, D = 1600;
   var params = new URLSearchParams(location.search);
-  var LITE = params.has('lite') || params.get('mode') === 'mirror' || params.get('mode') === 'preview';
+  var COARSE = window.matchMedia && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; // جوال
+  var LITE = params.has('lite') || COARSE || params.get('mode') === 'mirror' || params.get('mode') === 'preview';
   var N = LITE ? 4500 : 16000;
   Shapes.N = N;
 

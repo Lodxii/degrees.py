@@ -439,6 +439,17 @@
       if (e.button === 0) { markStarted(); go(Deck.cur + 1); }
       else if (e.button === 2) { markStarted(); go(Deck.cur - 1); }
     });
+    // اللمس (جوال/تابلت): سحب لليسار = التالي، لليمين = السابق. الضغطة العادية = التالي (عن طريق mousedown)
+    var tx = null, ty = null;
+    addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
+    addEventListener('touchend', function (e) {
+      if (tx === null) return;
+      var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+      if (ui.blank) { ui.setBlank(null); return; }
+      if (ui.panel) return;
+      markStarted(); go(Deck.cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
     // إخفاء الماوس بعد ثانيتين بدون حركة
     var hideT = null;
     addEventListener('mousemove', function () {

@@ -1,6 +1,6 @@
 /* ---------- الأساس ---------- */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; overscroll-behavior: none; touch-action: none; }
 body {
   font-family: var(--font);
   color: var(--ink);
@@ -85,7 +85,7 @@ body.hide-cursor, body.hide-cursor * { cursor: none !important; }
 .panel {
   position: fixed; inset: 0; z-index: 80; display: none;
   background: var(--ui-bg); backdrop-filter: blur(6px);
-  overflow: auto; padding: 48px 64px; direction: rtl;
+  overflow: auto; padding: 48px 64px; direction: rtl; touch-action: pan-y;
 }
 .panel.open { display: block; }
 .panel h2 { font-size: 30px; font-weight: 600; margin-bottom: 24px; }

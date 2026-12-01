@@ -1,22 +1,22 @@
 /* =========================================================
-   engine.js — المحرّك: المسرح، الخط الزمني، التنقّل، الأدوات
+   engine.js — المحرك: المسرح، الخط الزمني، التنقل، الأدوات
    ---------------------------------------------------------
-   «النقرة» (beat) = نقطة توقف مسمّاة.  «الشريحة» (scene) = نقرة أو أكثر.
+   «النقرة» (beat) = نقطة توقف مسماة.  «الشريحة» (scene) = نقرة أو أكثر.
    العرض كله خط زمني GSAP واحد متوقف (Deck.tl).
 
    التأليف (js/deck.js):
      Deck.start(function (B) {
-       B.set(el, {...});                        // حالات البداية — مقدماً
+       B.set(el, {...});                        // حالات البداية — مقدما
        B.scene('عنوان', { root: '#s2' });       // root يظهر مع الشريحة ويختفي بعدها
        B.beat('اسم-النقرة');                    // الملاحظات والوقت من CONTENT.beats
        B.t().to(el, {...}, 0.3);                // خط زمني النقرة يبدأ من 0
      });
 
-   قواعد التطابق (التقدّم = الرجوع = القفز):
+   قواعد التطابق (التقدم = الرجوع = القفز):
      • كل حالة بداية بـ B.set قبل الخط الزمني.
      • على الخط الزمني .to() و .set() فقط.
      • أي رسم برمجي يتحرك بكائن حالة + Deck.watch(obj, fn).
-     • الشريحة تخفي عناصرها لما تنتهي (root يسويها تلقائياً).
+     • الشريحة تخفي عناصرها لما تنتهي (root يسويها تلقائيا).
    ========================================================= */
 (function () {
   'use strict';
@@ -45,8 +45,9 @@
   function fillText() {
     document.querySelectorAll('[data-t]').forEach(function (el) {
       var k = el.getAttribute('data-t');
-      if (C.text[k] === undefined) console.error('نص ناقص في content.js: ' + k);
-      else el.textContent = C.text[k];
+      if (C.text[k] === undefined) { console.error('نص ناقص في content.js: ' + k); return; }
+      // {{كلمات}} تظهر بالذهبي
+      el.innerHTML = esc(C.text[k]).replace(/\{\{(.+?)\}\}/g, '<span class="hl">$1</span>');
     });
   }
   // الشعار: صورة أصلية بارتفاع ثابت والعرض حسب نسبتها؛ أو مكان محجوز لين يتوفر الملف
@@ -54,7 +55,7 @@
     document.querySelectorAll('.logo').forEach(function (box) {
       if (C.logo) {
         var im = document.createElement('img');
-        im.src = C.logo; im.alt = 'شعار الهيئة'; im.draggable = false;
+        im.src = C.logo; im.alt = 'شعار الهيئة العليا للأمن الصناعي'; im.draggable = false;
         box.appendChild(im); box.classList.add('has-img');
       } else {
         box.innerHTML = '<span>شعار الهيئة</span>';
@@ -93,7 +94,7 @@
     }
     return Array.prototype.slice.call(el.querySelectorAll('.w'));
   };
-  // مسار SVG يرسم نفسه بخط متصل: بعدها حرّك strokeDashoffset إلى 0
+  // مسار SVG يرسم نفسه بخط متصل: بعدها حرك strokeDashoffset إلى 0
   Deck.drawable = function (path) {
     var list = typeof path === 'string' ? document.querySelectorAll(path) : [path];
     Array.prototype.forEach.call(list, function (p) {
@@ -157,7 +158,7 @@
     tl.seek(0.001, true); tl.seek(0, true);
   }
 
-  /* ---------- التنقّل ---------- */
+  /* ---------- التنقل ---------- */
   var tw = null, flashTw = null;
   function n() { return Deck.beats.length; }
   function clampI(i) { return Math.max(0, Math.min(n() - 1, i)); }
@@ -167,7 +168,7 @@
   function go(i, opt) {
     opt = opt || {};
     i = clampI(i);
-    finish(); // ضغطة أثناء حركة: أكمل الانتقال الجاري فوراً ثم استجب
+    finish(); // ضغطة أثناء حركة: أكمل الانتقال الجاري فورا ثم استجب
     if (i === Deck.cur && !opt.force) return;
     var d = i - Deck.cur, from = Deck.cur;
     Deck.cur = i;
@@ -258,9 +259,9 @@
       ['القفز لشريحة', 'رقم من <kbd>1</kbd> إلى <kbd>' + Deck.scenes.length + '</kbd> ثم <kbd>Enter</kbd>'],
       ['ملء الشاشة', '<kbd>F</kbd> أو <kbd>F5</kbd>'],
       ['شاشة سوداء / بيضاء', '<kbd>B</kbd> / <kbd>W</kbd> — أول ضغطة بعدها تستعيد العرض فقط'],
-      ['شاشة المقدّم', '<kbd>P</kbd>'],
+      ['شاشة المقدم', '<kbd>P</kbd>'],
       ['النظرة العامة', '<kbd>G</kbd> أو <kbd>O</kbd> — الأسهم للاختيار و <kbd>Enter</kbd> للانتقال'],
-      ['خط التقدّم', '<kbd>L</kbd>'],
+      ['خط التقدم', '<kbd>L</kbd>'],
       ['فحص أزرار الريموت', '<kbd>D</kbd>'],
       ['المساعدة', '<kbd>H</kbd> أو <kbd>?</kbd>'],
       ['إغلاق', '<kbd>Esc</kbd>'],
@@ -304,13 +305,13 @@
     if (k === 'Home') return 'الأول';
     if (k === 'End') return 'الأخير';
     if (/^[0-9]$/.test(k)) return 'رقم شريحة';
-    if (k === 'p' || k === 'P') return 'شاشة المقدّم';
+    if (k === 'p' || k === 'P') return 'شاشة المقدم';
     if (/^[gGoO]$/.test(k)) return 'النظرة العامة';
     return '— بدون وظيفة —';
   }
   function keytest(label, detail, action) {
     if (label !== null) { ktLog.unshift([label, detail, action]); ktLog = ktLog.slice(0, 14); }
-    $('#keytest').innerHTML = '<h2>فحص أزرار الريموت</h2><div class="hint">اضغط أي زر في الريموت وشاهد ما يرسله. الأزرار هنا لا تحرّك العرض. للخروج: <kbd>Esc</kbd> أو <kbd>D</kbd>.</div>' +
+    $('#keytest').innerHTML = '<h2>فحص أزرار الريموت</h2><div class="hint">اضغط أي زر في الريموت وشاهد ما يرسله. الأزرار هنا لا تحرك العرض. للخروج: <kbd>Esc</kbd> أو <kbd>D</kbd>.</div>' +
       '<div class="last">' + esc(ktLog.length ? ktLog[0][0] : '…') + '</div><div class="act">' + esc(ktLog.length ? ktLog[0][2] : '') + '</div>' +
       '<table><tr><th>key</th><th>code / button</th><th>الوظيفة</th></tr>' + ktLog.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td class="ar">' + esc(r[2]) + '</td></tr>'; }).join('') + '</table>';
   }
@@ -409,7 +410,7 @@
     addEventListener('hashchange', function () { var i = Deck.byName(decodeURIComponent(location.hash.slice(1))); if (i >= 0 && i !== Deck.cur) go(i); });
   }
 
-  /* ---------- شاشة المقدّم (postMessage — يعمل على file://) ---------- */
+  /* ---------- شاشة المقدم (postMessage — يعمل على file://) ---------- */
   var peers = [];
   function send() {
     if (MODE !== 'main') return;
@@ -445,17 +446,26 @@
     var loads = [300, 400, 600, 700].map(function (w) { return document.fonts.load(w + ' 40px "Plex Arabic"', 'مبادرة Test 0123'); });
     return Promise.race([Promise.all(loads).catch(function () {}), timeout(5000)]);
   }
+  // صورة الخلفية الحقيقية (اختيارية): خام تصبغ هنا، أو معالجة مسبقا بأداة tint.py
+  var bgReady = Promise.resolve();
+  function setupBackground() {
+    var b = C.background || {}, bg = $('#bg');
+    if (!b.src || !bg) return;
+    bg.classList.add(b.tinted ? 'tinted' : 'raw');
+    $('#bg-photo').style.backgroundImage = 'url("' + b.src + '")';
+    bgReady = new Promise(function (r) { var im = new Image(); im.onload = r; im.onerror = function () { console.error('تعذر تحميل صورة الخلفية: ' + b.src); r(); }; im.src = b.src; });
+  }
   function waitImages() {
     var imgs = Array.prototype.slice.call(document.querySelectorAll('#world img'));
     return Promise.race([Promise.all(imgs.map(function (im) {
       if (im.complete) return true;
       return new Promise(function (r) { im.addEventListener('load', r); im.addEventListener('error', r); });
-    })), timeout(8000)]);
+    }).concat([bgReady])), timeout(8000)]);
   }
 
   Deck.ready = new Promise(function (resolve) {
     function boot() {
-      fillText(); setupLogo();
+      fillText(); setupLogo(); setupBackground();
       Promise.all([waitFonts(), waitImages()]).then(function () {
         try { build(); }
         catch (err) { console.error(err); $('#loader').innerHTML = '<div style="color:#f66;font-size:20px;padding:40px;direction:ltr">' + esc(err.stack || err) + '</div>'; return; }

@@ -49,6 +49,20 @@ const OUT = path.join(__dirname, 'out', 'check');
     if (total !== EXPECT.total) problems.push('مجموع التوقيت ' + total + ' ثانية والمطلوب ' + EXPECT.total);
     per.forEach((t, i) => { if (EXPECT.perSlide[i] !== undefined && t !== EXPECT.perSlide[i]) problems.push('الشريحة ' + (i + 1) + ': ' + t + ' ثانية والمطلوب ' + EXPECT.perSlide[i]); });
     list.forEach(b => { if (!b.notes || b.notes.length < 20) problems.push('ملاحظات ناقصة: ' + b.name); });
+    // فحص الكتابة (القسمان 16 و 18 من التفضيلات): النص الظاهر والملاحظات
+    const texts = await page.eval("[...document.querySelectorAll('#world [data-t]')].map(e => e.getAttribute('data-t') + '|' + e.textContent)");
+    const all = texts.map(t => ['الشاشة', t]).concat(list.map(b => ['ملاحظات ' + b.name, b.notes]));
+    const RULES = [
+      [/[\u064B-\u0652\u0670]/, 'حركات على الحروف'],
+      [/؛|;/, 'فاصلة منقوطة'],
+      [/[≠→←=]/, 'رمز رياضي أو سهم في النص'],
+      [/(^|\s)تمت? /, '«تم» الزائدة'],
+      [/[٠-٩]/, 'أرقام هندية']
+    ];
+    all.forEach(([where, t]) => RULES.forEach(([re, msg]) => { if (re.test(t)) problems.push(where + ': ' + msg + ' — ' + t.slice(0, 60)); }));
+    const ready = ['وفق الإجراءات المعتمدة', 'حسب الحاجة', 'ذات العلاقة'];
+    ready.forEach(r => { const n = all.filter(([, t]) => t.includes(r)).length; if (n > 1) problems.push('عبارة جاهزة مكررة ' + n + ' مرات: ' + r); });
+
     // عند كل نقطة توقف: لا خط واصل نصف مرسوم أو متقطع
     const WIRE_CHECK = `(() => { const bad = []; document.querySelectorAll('#wires path.wire').forEach(p => {
         const g = p.parentNode, cs = getComputedStyle(g); if (+cs.opacity < 0.01) return;
@@ -125,7 +139,7 @@ const OUT = path.join(__dirname, 'out', 'check');
     const errs = [...new Set(allErrors)];
     console.log('\nأخطاء الكونسول: ' + (errs.length ? '' : 'لا يوجد'));
     errs.forEach(e => console.log('  ' + e));
-    console.log('\nفحوص المحتوى: ' + (problems.length ? '' : 'سليمة (4 شرائح، 20 دقيقة، ملاحظات لكل نقرة، الخطوط متصلة)'));
+    console.log('\nفحوص المحتوى: ' + (problems.length ? '' : 'سليمة (4 شرائح، 20 دقيقة، ملاحظات لكل نقرة، الخطوط متصلة، الكتابة بلا حركات ولا فاصلة منقوطة ولا رموز)'));
     problems.forEach(p => console.log('  ✗ ' + p));
     const pass = bad === 0 && errs.length === 0 && problems.length === 0;
     console.log('\n' + (pass ? '✓ كل النقرات (' + list.length + ') متطابقة وما فيه أخطاء.' : '✗ فيه ' + bad + ' نقرة مختلفة و ' + errs.length + ' خطأ. الصور في ' + path.relative(process.cwd(), OUT)) +

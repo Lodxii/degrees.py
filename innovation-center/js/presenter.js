@@ -1,8 +1,8 @@
 /* =========================================================
-   presenter.js — شاشة المقدّم
+   presenter.js — شاشة المقدم
    تتواصل مع نافذة العرض (window.opener) بـ postMessage — يعمل على file://
-   • تسلّم على العرض كل ثانيتين: لو حُدّث العرض، يرجع الاتصال تلقائياً.
-   • لو حُدّثت شاشة المقدّم نفسها: window.opener يبقى، فيرجع الاتصال كذلك.
+   • تسلم على العرض كل ثانيتين: لو حدث العرض، يرجع الاتصال تلقائيا.
+   • لو حدثت شاشة المقدم نفسها: window.opener يبقى، فيرجع الاتصال كذلك.
    ========================================================= */
 (function () {
   'use strict';
@@ -89,8 +89,8 @@
   $('#b-black').onclick = function () { post({ type: 'cmd', cmd: 'black' }); };
   $('#b-reset').onclick = function () { post({ type: 'cmd', cmd: 'resetTimer' }); };
 
-  // أزرار الريموت تعمل حتى لو كانت شاشة المقدّم هي النافذة المختارة
-  // (أزرار اللوحات مثل G و H لا تُرسل، حتى لا تظهر للجمهور)
+  // أزرار الريموت تعمل حتى لو كانت شاشة المقدم هي النافذة المختارة
+  // (أزرار اللوحات مثل G و H لا ترسل، حتى لا تظهر للجمهور)
   var FWD = /^(ArrowRight|ArrowDown|PageDown|ArrowLeft|ArrowUp|PageUp|Backspace|Enter| |n|N|b|B|\.|w|W|,|Home|End|[0-9]|Escape)$/;
   addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
